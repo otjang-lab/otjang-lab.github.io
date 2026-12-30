@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관부가세 계산기 · 면세 한도 $150/$200 | TAGIN</title>
+<meta name="description" content="상품가·배송비를 넣으면 면세 한도(미국 $200, 그 외 $150) 초과 여부와 관세(의류·신발 13%, 가방 8%, 화장품 6.5%), 부가세 10%, 총 결제 예상액을 계산.">
+<link rel="canonical" href="https://otjang-lab.github.io/duty.html">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TAGIN">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="관부가세 계산기 · 면세 한도 $150/$200 | TAGIN">
+<meta property="og:description" content="상품가·배송비를 넣으면 면세 한도(미국 $200, 그 외 $150) 초과 여부와 관세(의류·신발 13%, 가방 8%, 화장품 6.5%), 부가세 10%, 총 결제 예상액을 계산.">
+<meta property="og:url" content="https://otjang-lab.github.io/duty.html">
+<meta property="og:image" content="https://otjang-lab.github.io/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="관부가세 계산기 · 면세 한도 $150/$200 | TAGIN">
+<meta name="twitter:description" content="상품가·배송비를 넣으면 면세 한도(미국 $200, 그 외 $150) 초과 여부와 관세(의류·신발 13%, 가방 8%, 화장품 6.5%), 부가세 10%, 총 결제 예상액을 계산.">
+<meta name="twitter:image" content="https://otjang-lab.github.io/assets/og-cover.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<!-- Google AdSense 승인 후 head에 추가:
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "해외직구 관부가세 계산기",
+      "url": "https://otjang-lab.github.io/duty.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "ko-KR",
+      "description": "미국 발송 $200, 그 외 국가 $150 면세 한도와 상품가·배송비·환율·품목 관세율로 예상 관세, 부가세 10%, 총 결제 예상액을 계산하는 무료 도구.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "TAGIN",
+        "url": "https://otjang-lab.github.io/"
+      },
+      "dateModified": "2026-12-31"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TAGIN",
+          "item": "https://otjang-lab.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "해외직구 관부가세 계산기",
+          "item": "https://otjang-lab.github.io/duty.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "면세 한도 $150에 한국까지의 배송비도 포함되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 면세 판단은 물품가격(상품가 + 발송국 안에서 생긴 세금·내륙운임 등 제비용) 기준이고, 발송국에서 한국까지 오는 국제운송비·보험료는 명백히 구분되면 면세 판단에서 빠집니다. 다만 한도를 넘어 과세되면 국제운송비와 보험료까지 더한 금액이 과세가격이 됨."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "미국은 왜 $200인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "관세청은 미국에서 발송된 목록통관 물품의 기준금액을 $200으로 둡니다. 다만 식품·건강기능식품·의약품·기능성 화장품처럼 목록통관 배제 품목은 미국에서 보내도 $150 기준의 수입신고 대상임."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "같은 날 여러 개를 사면 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "같은 해외공급자로부터 같은 날짜에 구매한 물품을 면세 범위 안으로 나눠 반입하거나, 한 운송장으로 들어온 물품을 나눠 통관하면 합산해서 과세함. 합산 금액이 한도를 넘으면 전체에 세금이 붙어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "한도를 조금 넘으면 초과분에만 세금을 내나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 면세 금액을 초과하면 초과분이 아니라 물품가격 전체에 대해 세금을 냅니다. 예를 들어 $155와 $195의 세금 차이는 생각보다 크지 않지만, $205가 되면 $205 전체에 관세와 부가세가 붙습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "FTA 협정세율을 받을 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "원산지 증명이 되면 한·EU FTA, 한·미 FTA 등으로 관세가 낮아지거나 0%가 될 수 있음. 다만 개인 직구는 원산지 증명 서류 요건이 까다로워 대부분 기본세율로 고지됨. 적용 여부는 특송사나 관세청에 확인하기."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="logo" href="index.html" aria-label="TAGIN 태그인 홈">
+      <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8a2.2 2.2 0 1 1 2.2 2.2v2L21 12.6c.7.4.4 1.4-.4 1.4H3.4c-.8 0-1.1-1-.4-1.4l6.8-4.6V6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>TAGIN</span>
+    </a>
+    <nav class="nav" aria-label="주요 도구">
+      <a href="index.html#tools" aria-current="page">도구</a>
+      <a href="bestsellers.html">베스트셀러</a>
+      <a href="brands.html">브랜드</a>
+      <a href="index.html#guides">가이드</a>
+      <a href="magazine/index.html">매거진</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" aria-label="위치">
+      <ol>
+        <li><a href="index.html">TAGIN</a></li>
+        <li aria-current="page">관부가세 계산기</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="wrap">
+    <header class="page-head">
+      <div class="page-head__meta"><span class="tag tag--accent">계산기</span><span class="tag">목록통관 면세 $150 · 미국 $200</span><span class="tag">관세청 기준</span></div>
+      <h1 style="margin-top:10px">관부가세 계산기</h1>
+      <p class="lead">상품가·배송비 넣으면 관세·부가세·총액 바로. 미국 $200, 그 외 $150.</p>
+    </header>
+  </div>
+
+  <section class="wrap" aria-label="관부가세 계산기">
+    <div class="tool-box" id="dutyApp">
+      <h2 class="tool-box__title">상품 정보 입력 <span class="tag">환율 기준일 2026-12-30</span></h2>
+      <div class="form-grid form-grid--3">
+        <label class="field">
+          <span class="field__label">발송 국가 (통관 방식)</span>
+          <select id="dutyOrigin" aria-label="발송 국가 선택">
+            <option value="us" selected>미국에서 발송 · 면세 $200</option>
+            <option value="other">EU·영국·일본·중국 등 · 면세 $150</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">통화</span>
+          <select id="dutyCurrency" aria-label="통화 선택">
+            <option value="USD" selected>USD · 미국 달러</option>
+            <option value="EUR">EUR · 유로</option>
+            <option value="GBP">GBP · 영국 파운드</option>
+            <option value="JPY">JPY · 일본 엔</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">품목 (참고 관세율)</span>
+          <select id="dutyItem" aria-label="품목 선택">
+            <option value="clothes" selected>의류 · 13%</option>
+            <option value="shoes">신발 · 13%</option>
+            <option value="bag">가방 · 8%</option>
+            <option value="cosmetics">화장품 · 6.5%</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">상품가</span>
+          <input type="number" id="dutyGoods" inputmode="decimal" min="0" step="0.01" value="250" aria-label="상품가">
+        </label>
+        <label class="field">
+          <span class="field__label">현지 배송비·세금</span>
+          <input type="number" id="dutyLocalShip" inputmode="decimal" min="0" step="0.01" value="0" aria-label="현지 배송비와 세금">
+          <span class="field__hint">발송국 내 배송비·세금 · 면세 판단에 포함</span>
+        </label>
+        <label class="field">
+          <span class="field__label">국제 배송비 (한국까지)</span>
+          <input type="number" id="dutyIntlShip" inputmode="decimal" min="0" step="0.01" value="20" aria-label="국제 배송비">
+          <span class="field__hint">구분되면 면세 판단 제외, 과세 시 과세가격 포함</span>
+        </label>
+        <label class="field">
+          <span class="field__label" id="dutyRateLabel">환율 (1USD당 원)</span>
+          <input type="number" id="dutyRate" inputmode="decimal" min="0" step="0.01" value="1332.8" aria-label="환율">
+          <span class="field__hint">관세청 고시 과세환율 · 기본값 2026-12-30 매매기준율</span>
+        </label>
+        <label class="field" id="dutyUsdField" hidden>
+          <span class="field__label">원/달러 환율 (면세 한도 $ 환산용)</span>
+          <input type="number" id="dutyUsdRate" inputmode="decimal" min="0" step="0.01" value="1332.8" aria-label="미국 달러 환율">
+        </label>
+        <label class="field" id="dutyCustomField" hidden>
+          <span class="field__label">관세율 직접 입력 (%)</span>
+          <input type="number" id="dutyCustomRate" inputmode="decimal" min="0" step="0.1" value="13" aria-label="관세율 직접 입력">
+        </label>
+      </div>
+
+      <div class="results">
+        <div class="results__head">
+          <h2>계산 결과</h2>
+          <p>실제 고지액과 다를 수 있음</p>
+        </div>
+        <div class="duty-verdict" id="dutyVerdict" aria-live="polite">
+          <span class="duty-verdict__badge" id="dutyBadge">계산 중</span>
+          <span class="duty-verdict__text" id="dutyText"></span>
+        </div>
+        <div class="duty-rows duty-rows--3">
+          <dl class="duty-cell"><dt>물품가격 (원화 환산)</dt><dd id="dutyGoodsKrw">·</dd></dl>
+          <dl class="duty-cell"><dt>과세가격 (국제운송비 포함)</dt><dd id="dutyBase">·</dd></dl>
+          <dl class="duty-cell duty-cell--accent"><dt>관부가세 합계</dt><dd id="dutyTaxSum">·</dd></dl>
+        </div>
+        <div class="duty-rows duty-rows--3" style="margin-top:8px">
+          <dl class="duty-cell"><dt id="dutyDutyLabel">예상 관세 (13%)</dt><dd id="dutyDuty">·</dd></dl>
+          <dl class="duty-cell"><dt>부가가치세 (10%)</dt><dd id="dutyVat">·</dd></dl>
+          <dl class="duty-cell duty-cell--total"><dt>총 결제 예상액</dt><dd id="dutyTotal">·<small>물품가 + 국제배송비 + 관부가세</small></dd></dl>
+        </div>
+        <p class="duty-warn" id="dutyWarn"></p>
+      </div>
+    </div>
+    <p class="table-caption-note">※ 실제 고지액은 과세환율·HS 품목분류·FTA 적용 여부에 따라 다름. 결제 전 <a href="https://customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do?mi=808" rel="nofollow noopener" target="_blank">관세청 예상세액 조회</a>에서 확인.</p>
+  </section>
+
+  <!-- ===== 광고 슬롯 (AdSense 승인 후 주석 해제) =====
+  <div class="wrap">
+    <aside class="ad-slot is-active" aria-label="광고">
+      <span class="ad-slot__label">AD</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  </div>
+  ===== /광고 슬롯 ===== -->
+
+  <section class="section" aria-labelledby="formula-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="formula-title">계산식</h2>
+        <p>관세청 안내 계산 순서 그대로</p>
+      </div>
+      <div class="callout callout--dark">
+        <p><b>과세가격</b> = 물품가격 + 국제운송비 + 보험료 (국제운송비가 명백히 구분되지 않으면 물품가격에 포함)</p>
+        <p><b>관세</b> = 과세가격 × 관세율</p>
+        <p><b>부가가치세</b> = (과세가격 + 관세) × 10%</p>
+        <p><b>총 결제 예상액</b> = 물품가격 + 국제운송비 + 관세 + 부가세</p>
+      </div>
+      <div class="callout" style="margin-top:10px">
+        <p><b>면세 판단은 물품가격</b> · 한국까지 국제운송비는 제외</p>
+        <p><b>개인 직구 보통 FTA 제외 · 기본세율 13%</b></p>
+        <p><b>한도 넘으면 전체 금액 과세</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="limit-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="limit-title">면세 한도와 통관 방식</h2>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <caption>해외직구 특송물품 통관 구간 (관세청 기준)</caption>
+          <thead><tr><th scope="col">구간</th><th scope="col">물품가격</th><th scope="col">통관 방식</th><th scope="col">세금</th></tr></thead>
+          <tbody>
+            <tr><td><b>면세 · 목록통관</b></td><td class="num">$150 이하 (미국 $200 이하)</td><td>통관목록 제출만으로 통관</td><td>관세·부가세 면제</td></tr>
+            <tr><td><b>과세</b></td><td class="num">$150 초과 ~ $2,000 이하 (미국 $200 초과)</td><td>간이수입신고</td><td>총과세가격 전체에 관세 + 부가세</td></tr>
+            <tr><td><b>일반수입신고</b></td><td class="num">$2,000 초과 또는 배제 품목</td><td>일반 수입신고(관세사)</td><td>품목·원산지별 세율 적용</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption-note">※ 목록통관 배제 품목(의약품·건강기능식품·검역대상·식품·주류·담배·기능성 화장품)은 미국 발송이어도 $150 기준.</p>
+
+      <h3 style="margin:22px 0 8px;font-size:16px">품목별 참고 기본세율</h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <caption>의류·신발·가방·화장품의 일반적인 기본세율 (참고용)</caption>
+          <thead><tr><th scope="col">품목</th><th scope="col">참고 관세율(기본세율)</th><th scope="col">예: $250 의류(미국 외) 과세 시</th></tr></thead>
+          <tbody>
+            <tr><td><b>의류</b> (티셔츠·니트·코트 등)</td><td class="num">13%</td><td>관세 = 과세가격 × 13%, 부가세 = (과세가격 + 관세) × 10%</td></tr>
+            <tr><td><b>신발</b></td><td class="num">13%</td><td>운동화·구두 대부분 같은 13% 선</td></tr>
+            <tr><td><b>가방</b></td><td class="num">8%</td><td>고급 가방은 개별소비세 등이 더해질 수 있음</td></tr>
+            <tr><td><b>화장품</b> (기초·색조)</td><td class="num">6.5%</td><td>기능성 화장품은 목록통관 배제 대상 가능</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption-note">※ 실제 세율은 HS 품목분류·원산지에 따라 다름. 정확한 세율은 관세청 예상세액 조회에서 확인.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cliff-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="cliff-title">$199 vs $210</h2>
+        <p>미국 발송 · 의류 13% · 배송비 $20 · 환율 1,332.8원</p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <caption>면세 한도 앞뒤 실제 차이 (미국 발송 · 면세 한도 $200 · 의류 13%)</caption>
+          <thead><tr><th scope="col">상품가</th><th scope="col">국제배송비</th><th scope="col">면세 여부</th><th scope="col">관세 13%</th><th scope="col">부가세 10%</th><th scope="col">총 결제 예상액</th></tr></thead>
+          <tbody>
+            <tr><td class="num"><b>$199</b></td><td class="num">$20</td><td>면세 (목록통관)</td><td class="num">0원</td><td class="num">0원</td><td class="num"><b>291,883원</b></td></tr>
+            <tr><td class="num"><b>$205</b></td><td class="num">$20</td><td>과세 대상</td><td class="num">38,984원</td><td class="num">33,886원</td><td class="num"><b>372,750원</b></td></tr>
+            <tr><td class="num"><b>$210</b></td><td class="num">$20</td><td>과세 대상</td><td class="num">39,851원</td><td class="num">34,639원</td><td class="num"><b>381,034원</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption-note">※ 상품가 11달러(약 1.5만원) 올랐는데 총액은 약 8.9만원 증가.</p>
+      <div class="table-scroll" style="margin-top:12px">
+        <table class="data-table">
+          <caption>그 외 국가 발송 (면세 한도 $150 · 의류 13%)</caption>
+          <thead><tr><th scope="col">상품가</th><th scope="col">국제배송비</th><th scope="col">면세 여부</th><th scope="col">관세 13%</th><th scope="col">부가세 10%</th><th scope="col">총 결제 예상액</th></tr></thead>
+          <tbody>
+            <tr><td class="num"><b>$149</b></td><td class="num">$20</td><td>면세 (목록통관)</td><td class="num">0원</td><td class="num">0원</td><td class="num"><b>225,243원</b></td></tr>
+            <tr><td class="num"><b>$155</b></td><td class="num">$20</td><td>과세 대상</td><td class="num">30,321원</td><td class="num">26,356원</td><td class="num"><b>289,917원</b></td></tr>
+            <tr><td class="num"><b>$250</b></td><td class="num">$20</td><td>과세 대상</td><td class="num">46,781원</td><td class="num">40,664원</td><td class="num"><b>447,301원</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout--warn" style="margin-top:12px">
+        <h3>같은 $199라도 발송국에 따라 다름</h3>
+        <p>미국은 $199 면세, EU·영국·일본은 $150 초과로 과세. 과세 시 관세 37,945원 + 부가세 32,983원 = 70,928원, 총 362,811원.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tips-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="tips-title">결제 전 체크 5</h2>
+        <p>결제 전 다섯 가지만</p>
+      </div>
+      <ul class="checklist checklist--check">
+        <li><b>발송국 확인</b> · 미국 $200, 그 외 $150</li>
+        <li><b>합산과세</b> · 같은 날 같은 판매자 여러 주문은 합산</li>
+        <li><b>국제배송비 구분</b> · 구분 안 되면 물품가격에 포함, 과세 시 과세가격 포함</li>
+        <li><b>관세청 조회</b> · 실제 고지액은 과세환율·품목분류·FTA에 따라 다름</li>
+        <li><b>총액 비교</b> · 관부가세 포함 총액 vs 국내 판매가</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>면세 한도 $150에 한국까지의 배송비도 포함되나요?</summary>
+          <p>아니요. 면세 판단은 물품가격(상품가 + 발송국 안에서 생긴 세금·내륙운임 등 제비용) 기준이고, 발송국에서 한국까지 오는 국제운송비·보험료는 명백히 구분되면 면세 판단에서 빠집니다. 다만 한도를 넘어 과세되면 국제운송비와 보험료까지 더한 금액이 과세가격이 됨.</p>
+        </details>
+        <details>
+          <summary>미국은 왜 $200인가요?</summary>
+          <p>관세청은 미국에서 발송된 목록통관 물품의 기준금액을 $200으로 둡니다. 다만 식품·건강기능식품·의약품·기능성 화장품처럼 목록통관 배제 품목은 미국에서 보내도 $150 기준의 수입신고 대상임.</p>
+        </details>
+        <details>
+          <summary>같은 날 여러 개를 사면 어떻게 되나요?</summary>
+          <p>같은 해외공급자로부터 같은 날짜에 구매한 물품을 면세 범위 안으로 나눠 반입하거나, 한 운송장으로 들어온 물품을 나눠 통관하면 합산해서 과세함. 합산 금액이 한도를 넘으면 전체에 세금이 붙어요.</p>
+        </details>
+        <details>
+          <summary>한도를 조금 넘으면 초과분에만 세금을 내나요?</summary>
+          <p>아니요. 면세 금액을 초과하면 초과분이 아니라 물품가격 전체에 대해 세금을 냅니다. 예를 들어 $155와 $195의 세금 차이는 생각보다 크지 않지만, $205가 되면 $205 전체에 관세와 부가세가 붙습니다.</p>
+        </details>
+        <details>
+          <summary>FTA 협정세율을 받을 수 있나요?</summary>
+          <p>원산지 증명이 되면 한·EU FTA, 한·미 FTA 등으로 관세가 낮아지거나 0%가 될 수 있음. 다만 개인 직구는 원산지 증명 서류 요건이 까다로워 대부분 기본세율로 고지됨. 적용 여부는 특송사나 관세청에 확인하기.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="이어서 보기">
+    <div class="wrap">
+      <div class="rel-grid">
+        <a class="rel-card" href="size.html">
+          <small>도구</small>
+          <strong>사이즈 변환기</strong>
+          <span>KR·US·EU·UK·IT·JP 양방향</span>
+        </a>
+        <a class="rel-card" href="measure.html">
+          <small>도구</small>
+          <strong>실측 비교기</strong>
+          <span>내 옷 vs 사려는 옷 cm 차이</span>
+        </a>
+        <a class="rel-card" href="guides/zara-size.html">
+          <small>브랜드 가이드</small>
+          <strong>자라 사이즈</strong>
+          <span>EU 34~42 · XS~XL, 라인별 핏</span>
+        </a>
+        <a class="rel-card" href="guides/cos-size.html">
+          <small>브랜드 가이드</small>
+          <strong>COS 사이즈</strong>
+          <span>공식 XS~L 치수, 박시 핏</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__top">
+      <div>
+        <p class="site-footer__brand">TAGIN</p>
+        <p class="site-footer__tag">옷 살 때·입을 때 보는 계산기와 가이드</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="도구">
+        <a href="size.html">사이즈 변환</a>
+        <a href="duty.html">관부가세 계산</a>
+        <a href="measure.html">실측 비교</a>
+        <a href="care.html">세탁기호 해석</a>
+        <a href="fabrics.html">원단밀 5곳</a>
+      </nav>
+    </div>
+    <nav class="site-footer__nav" aria-label="가이드" style="margin-top:14px">
+        <a href="guides/body-type-fit.html">체형별 옷 고르기</a>
+        <a href="guides/color-matching.html">컬러 조합 공식</a>
+        <a href="guides/buying-checklist.html">옷 살 때 확인 5가지</a>
+        <a href="guides/zara-size.html">자라 사이즈</a>
+        <a href="guides/cos-size.html">COS 사이즈</a>
+        <a href="guides/nike-size.html">나이키 신발 사이즈</a>
+        <a href="guides/uniqlo-size.html">유니클로 사이즈</a>
+        <a href="guides/knit-care.html">니트 보풀·줄어듦</a>
+        <a href="guides/wool-coat.html">울 코트 세탁·보관</a>
+        <a href="guides/cashmere-guide.html">캐시미어 고르는 법</a>
+        <a href="guides/stain-removal.html">옷 얼룩 지우는 법</a>
+    </nav>
+    <nav class="site-footer__nav" aria-label="사이트" style="margin-top:14px">
+        <a href="bestsellers.html">베스트셀러</a>
+        <a href="brands.html">브랜드</a>
+        <a href="magazine/index.html">매거진</a>
+    </nav>
+    <p class="site-footer__note">참고용 자료예요. 관부가세·사이즈·핏은 실제와 다를 수 있으니 결제 전 판매 페이지 실측표와 관세청 예상세액 조회를 확인하세요.</p>
+    <p class="site-footer__copy">© <span data-year>2026</span> TAGIN · 무료 도구·가이드</p>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
