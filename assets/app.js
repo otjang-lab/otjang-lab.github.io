@@ -1,8 +1,11 @@
 /* ==========================================================================
-   입기전 — 공통 스크립트
+   TAGIN v2 · 공통 스크립트
    1) 사이즈 변환기 (size.html)
    2) 홈 빠른 확인 위젯 (index.html)
    3) 세탁기호 해석기 (care.html)
+   4) 관부가세 계산기 (duty.html)
+   5) 옷 실측 단면 비교기 (measure.html)
+   6) 홈 통합 검색 (index.html)
    외부 라이브러리 없음 · 의존성 0
    ========================================================================== */
 (function () {
@@ -10,12 +13,12 @@
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function num(v) { var n = parseFloat(String(v).replace(/,/g, '').trim()); return isNaN(n) ? 0 : n; }
+  function won(n) { return '₩' + Math.round(n).toLocaleString('ko-KR'); }
+  function pct(n) { return (Math.round(n * 100) / 100) + '%'; }
 
   /* ======================================================================
      1. 사이즈 데이터
-     ※ 의류 호칭은 EU/US/UK/IT 표준 호칭을 참고한 일반적인 대조표.
-       신발은 나이키 공식 사이즈표(US·UK·EU·CM) 기준.
-       브랜드·모델·제조 시점에 따라 차이가 있으므로 실측이 우선입니다.
      ====================================================================== */
   var CATS = {
     'women-tops': {
@@ -124,11 +127,11 @@
       ],
       rows: [
         { 'in': '28', cm: '71', kr: '44', us: '28', eu: '44', uk: '28', note: '허리둘레 약 71cm' },
-        { 'in': '29', cm: '74', kr: '—', us: '29', eu: '—', uk: '29', note: '홀수 인치는 인치·cm 실측으로 확인' },
+        { 'in': '29', cm: '74', kr: '·', us: '29', eu: '·', uk: '29', note: '홀수 인치는 인치·cm 실측으로 확인' },
         { 'in': '30', cm: '76', kr: '46', us: '30', eu: '46', uk: '30', note: '허리둘레 약 76cm' },
-        { 'in': '31', cm: '79', kr: '—', us: '31', eu: '—', uk: '31', note: '홀수 인치는 인치·cm 실측으로 확인' },
+        { 'in': '31', cm: '79', kr: '·', us: '31', eu: '·', uk: '31', note: '홀수 인치는 인치·cm 실측으로 확인' },
         { 'in': '32', cm: '81', kr: '48', us: '32', eu: '48', uk: '32', note: '허리둘레 약 81cm' },
-        { 'in': '33', cm: '84', kr: '—', us: '33', eu: '—', uk: '33', note: '홀수 인치는 인치·cm 실측으로 확인' },
+        { 'in': '33', cm: '84', kr: '·', us: '33', eu: '·', uk: '33', note: '홀수 인치는 인치·cm 실측으로 확인' },
         { 'in': '34', cm: '86', kr: '50', us: '34', eu: '50', uk: '34', note: '허리둘레 약 86cm' },
         { 'in': '36', cm: '91', kr: '52', us: '36', eu: '52', uk: '36', note: '허리둘레 약 91cm' },
         { 'in': '38', cm: '97', kr: '54', us: '38', eu: '54', uk: '38', note: '허리둘레 약 97cm' },
@@ -166,14 +169,13 @@
   };
 
   function catKey(gender, type) { return gender + '-' + type; }
-  function catById(id) { return CATS[id] || null; }
   function sysOf(cat, k) {
     for (var i = 0; i < cat.systems.length; i++) if (cat.systems[i].k === k) return cat.systems[i];
     return null;
   }
   function rowIndexOf(cat, systemKey, value) {
     for (var i = 0; i < cat.rows.length; i++) {
-      if (String(cat.rows[i][systemKey]) === String(value) && cat.rows[i][systemKey] !== '—') return i;
+      if (String(cat.rows[i][systemKey]) === String(value) && cat.rows[i][systemKey] !== '·') return i;
     }
     return -1;
   }
@@ -186,7 +188,6 @@
     if (!root) return;
 
     var state = { gender: 'women', type: 'tops', from: 'kr', value: '55' };
-
     var genderBtns = $all('[data-gender]', root);
     var typeBtns = $all('[data-type]', root);
     var fromSel = $('#sizeFrom', root);
@@ -198,12 +199,10 @@
     var lastIdx = -1;
 
     function currentCat() { return CATS[catKey(state.gender, state.type)]; }
-
     function syncSeg() {
       genderBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.gender === state.gender)); });
       typeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.type === state.type)); });
     }
-
     function resetToDefault(cat) {
       state.from = cat.systems[0].k;
       state.value = cat.rows[cat.def][cat.systems[0].k];
@@ -212,7 +211,6 @@
     function render() {
       var cat = currentCat();
       var sysList = cat.systems;
-
       if (!sysOf(cat, state.from)) state.from = cat.systems[0].k;
       var idx = rowIndexOf(cat, state.from, state.value);
       if (idx < 0) idx = cat.def;
@@ -222,7 +220,6 @@
       syncSeg();
       if (catTitle) catTitle.textContent = cat.label;
 
-      // 기준 표기 select
       fromSel.innerHTML = '';
       sysList.forEach(function (s) {
         var o = document.createElement('option');
@@ -231,12 +228,11 @@
         fromSel.appendChild(o);
       });
 
-      // 기준 값 select (중복·미표기 값 제외)
       valueSel.innerHTML = '';
       var seen = {};
       cat.rows.forEach(function (r) {
         var v = r[state.from];
-        if (v === '—' || seen[v]) return;
+        if (v === '·' || seen[v]) return;
         seen[v] = true;
         var o = document.createElement('option');
         o.value = v; o.textContent = v;
@@ -244,7 +240,6 @@
         valueSel.appendChild(o);
       });
 
-      // 결과 카드
       resultGrid.innerHTML = '';
       sysList.forEach(function (s) {
         var v = row[s.k];
@@ -252,8 +247,7 @@
         btn.type = 'button';
         btn.className = 'result-card' + (s.k === state.from ? ' is-source' : '');
         btn.dataset.sys = s.k;
-        btn.disabled = (v === '—');
-        if (v === '—') btn.style.opacity = '.45';
+        if (v === '·') { btn.disabled = true; btn.style.opacity = '.45'; }
 
         var lab = document.createElement('span');
         lab.className = 'result-card__label';
@@ -263,15 +257,12 @@
         val.textContent = v;
         btn.appendChild(lab); btn.appendChild(val);
 
-        if (v !== '—' && s.k !== state.from) {
-          btn.setAttribute('aria-label', s.l + ' ' + v + ' — 이 표기로 다시 변환');
+        if (v !== '·' && s.k !== state.from) {
+          btn.setAttribute('aria-label', s.l + ' ' + v + ' · 이 표기로 다시 변환');
           btn.addEventListener('click', function () {
             state.from = s.k;
             state.value = v;
             render();
-            if (window.matchMedia('(max-width: 640px)').matches) {
-              root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
           });
         } else {
           btn.disabled = true;
@@ -280,7 +271,6 @@
         resultGrid.appendChild(btn);
       });
 
-      // 참고 문구
       resultNote.innerHTML = '';
       var tag = document.createElement('strong');
       tag.textContent = '참고';
@@ -294,7 +284,6 @@
         resultNote.appendChild(s2);
       }
 
-      // 대조표
       renderTable(cat, idx);
       lastIdx = idx;
     }
@@ -319,11 +308,10 @@
           var i = parseInt(tr.dataset.row, 10);
           var r = cat.rows[i];
           var v = r[state.from];
-          if (v === '—') {
-            // 기준 표기에 값이 없으면 대표 표기(첫 번째 시스템)로 전환
+          if (v === '·') {
             state.from = cat.systems[0].k;
             v = r[state.from];
-            if (v === '—') { state.from = 'in'; v = r['in']; }
+            if (v === '·') { state.from = 'in'; v = r['in']; }
           }
           state.value = v;
           render();
@@ -350,12 +338,11 @@
     fromSel.addEventListener('change', function () {
       var cat = currentCat();
       state.from = fromSel.value;
-      // 기준 표기만 바꾸고 같은 행(같은 사이즈)을 유지한다
-      if (lastIdx >= 0 && cat.rows[lastIdx] && cat.rows[lastIdx][state.from] !== '—') {
+      if (lastIdx >= 0 && cat.rows[lastIdx] && cat.rows[lastIdx][state.from] !== '·') {
         state.value = cat.rows[lastIdx][state.from];
       } else {
         state.value = cat.rows[cat.def][state.from];
-        if (state.value === '—') state.value = cat.rows[cat.def].in;
+        if (state.value === '·') state.value = cat.rows[cat.def].in;
       }
       render();
     });
@@ -390,7 +377,7 @@
       var seen = {};
       cat.rows.forEach(function (r) {
         var v = r[primary];
-        if (v === '—' || seen[v]) return;
+        if (v === '·' || seen[v]) return;
         seen[v] = true;
         var o = document.createElement('option');
         o.value = v; o.textContent = v + (primary === 'kr' && /^\d{3}$/.test(v) ? ' mm' : '');
@@ -410,7 +397,7 @@
       cat.systems.forEach(function (s) {
         if (s.k === primary) return;
         var v = row[s.k];
-        if (v === '—') return;
+        if (v === '·') return;
         html += '<span><i>' + s.s + '</i>' + v + '</span>';
       });
       out.innerHTML = html;
@@ -430,13 +417,8 @@
      4. care.html 세탁기호 해석기
      ====================================================================== */
   var CARE_CATS = {
-    wash: '세탁',
-    bleach: '표백',
-    tumble: '건조기',
-    dry: '자연건조',
-    iron: '다림질',
-    clean: '드라이·웻클리닝',
-    etc: '짜기·기타'
+    wash: '세탁', bleach: '표백', tumble: '건조기', dry: '자연건조',
+    iron: '다림질', clean: '드라이·웻클리닝', etc: '짜기·기타'
   };
 
   var CARE = {
@@ -489,7 +471,6 @@
       ],
       keys: '물세탁 불가 손세탁 금지 가죽 스웨이드 코팅 드라이'
     },
-
     bleach_chlorine: {
       cat: 'bleach', name: '염소계 표백 가능',
       desc: '흰 옷에 한해 염소계 표백제(락스)를 쓸 수 있어요.',
@@ -518,7 +499,6 @@
       ],
       keys: '표백 불가 락스 금지 산소계 금지'
     },
-
     tumble_ok: {
       cat: 'tumble', name: '건조기 사용 가능',
       desc: '의류 건조기(회전식)로 말려도 돼요.',
@@ -546,7 +526,6 @@
       ],
       keys: '건조기 불가 텀블러 금지 자연건조'
     },
-
     dry_hang: {
       cat: 'dry', name: '옷걸이에 걸어서 건조',
       desc: '옷걸이에 걸어 통풍이 잘 되는 곳에서 말리세요.',
@@ -574,7 +553,6 @@
       ],
       keys: '그늘 건조 그늘지고 햇빛 금지 색빠짐'
     },
-
     iron_low: {
       cat: 'iron', name: '다림질 저온 (80~120°C)',
       desc: '낮은 온도로 다림질하세요. 나일론·폴리에스터·아세테이트 등 열에 약한 소재에 주로 붙습니다.',
@@ -611,7 +589,6 @@
       ],
       keys: '다림질 불가 다리미 금지 코팅 가죽 스웨이드'
     },
-
     dry_p: {
       cat: 'clean', name: '드라이클리닝 가능 (P)',
       desc: '전문 드라이클리닝으로 세탁하세요. 테트라클로로에틸렌 등 일반적인 드라이 용제를 쓸 수 있다는 뜻입니다.',
@@ -648,7 +625,6 @@
       ],
       keys: '드라이클리닝 불가 드라이 금지'
     },
-
     wring_gentle: {
       cat: 'etc', name: '약하게 짜기',
       desc: '물기를 뺄 때는 약하게만 짜세요. 세게 비틀면 옷이 늘어나거나 모양이 틀어집니다.',
@@ -677,23 +653,16 @@
     var search = $('#careSearch', root);
     var countEl = $('#careCount', root);
     var emptyEl = $('#careEmpty', root);
-    var gridEl = $('#careGrid', root);
-
     var panel = $('#careDetail');
     var backdrop = $('#careBackdrop');
-    var closeBtn = $('#careClose');
-
     var activeCat = 'all';
-    var activeId = null;
 
     function applyFilters() {
       var q = (search.value || '').trim().toLowerCase();
       var tokens = q.split(/\s+/).filter(Boolean);
       var shown = 0;
-
       tiles.forEach(function (tile) {
-        var id = tile.dataset.id;
-        var item = CARE[id];
+        var item = CARE[tile.dataset.id];
         var catOk = (activeCat === 'all' || item.cat === activeCat);
         var hay = (item.name + ' ' + item.desc + ' ' + item.cautions.join(' ') + ' ' + item.keys + ' ' + CARE_CATS[item.cat]).toLowerCase();
         var qOk = tokens.every(function (tk) { return hay.indexOf(tk) !== -1; });
@@ -701,7 +670,6 @@
         tile.hidden = !ok;
         if (ok) shown++;
       });
-
       countEl.textContent = shown ? (shown + '개 기호') : '';
       emptyEl.hidden = shown !== 0;
     }
@@ -715,7 +683,7 @@
 
       panel.innerHTML = '';
       var close = document.createElement('button');
-      close.type = 'button'; close.className = 'care-detail__close'; close.id = 'careClose';
+      close.type = 'button'; close.className = 'care-detail__close';
       close.textContent = '닫기 ✕';
       close.addEventListener('click', closeSheet);
       panel.appendChild(close);
@@ -741,7 +709,6 @@
         var li = document.createElement('li'); li.textContent = c; ul.appendChild(li);
       });
       panel.appendChild(ul);
-
       panel.setAttribute('aria-label', item.name + ' 설명');
     }
 
@@ -758,17 +725,13 @@
       document.body.style.overflow = '';
     }
 
-    function select(id) {
-      activeId = id;
-      tiles.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.id === id)); });
-      renderDetail(id);
-      openSheet();
-    }
-
     tiles.forEach(function (tile) {
-      tile.addEventListener('click', function () { select(tile.dataset.id); });
+      tile.addEventListener('click', function () {
+        tiles.forEach(function (t) { t.setAttribute('aria-pressed', String(t === tile)); });
+        renderDetail(tile.dataset.id);
+        openSheet();
+      });
     });
-
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         activeCat = chip.dataset.cat;
@@ -776,17 +739,442 @@
         applyFilters();
       });
     });
-
     search.addEventListener('input', applyFilters);
     if (backdrop) backdrop.addEventListener('click', closeSheet);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeSheet();
-    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
     window.addEventListener('resize', function () {
       if (!window.matchMedia('(max-width: 960px)').matches) closeSheet();
     });
 
     applyFilters();
+  }
+
+  /* ======================================================================
+     5. duty.html 관부가세 계산기
+     ====================================================================== */
+  var DUTY_DEFAULT_RATES = { USD: 1332.8, EUR: 1416.43, GBP: 1696.72, JPY: 819.08 };
+  var DUTY_ITEMS = {
+    clothes: { name: '의류 (티셔츠·니트·코트 등)', rate: 13 },
+    shoes: { name: '신발', rate: 13 },
+    bag: { name: '가방', rate: 8 },
+    cosmetics: { name: '화장품 (기초·색조)', rate: 6.5 },
+    custom: { name: '직접 입력', rate: 13 }
+  };
+
+  function initDutyPage() {
+    var root = $('#dutyApp');
+    if (!root) return;
+
+    var originSel = $('#dutyOrigin', root);
+    var curSel = $('#dutyCurrency', root);
+    var goodsIn = $('#dutyGoods', root);
+    var localIn = $('#dutyLocalShip', root);
+    var intlIn = $('#dutyIntlShip', root);
+    var rateIn = $('#dutyRate', root);
+    var usdIn = $('#dutyUsdRate', root);
+    var usdField = $('#dutyUsdField', root);
+    var rateLabel = $('#dutyRateLabel', root);
+    var itemSel = $('#dutyItem', root);
+    var customField = $('#dutyCustomField', root);
+    var customIn = $('#dutyCustomRate', root);
+
+    var out = {
+      verdict: $('#dutyVerdict', root),
+      badge: $('#dutyBadge', root),
+      text: $('#dutyText', root),
+      goodsKrw: $('#dutyGoodsKrw', root),
+      base: $('#dutyBase', root),
+      duty: $('#dutyDuty', root),
+      vat: $('#dutyVat', root),
+      taxSum: $('#dutyTaxSum', root),
+      total: $('#dutyTotal', root),
+      warn: $('#dutyWarn', root),
+      rateNote: $('#dutyDutyRate', root)
+    };
+
+    function curFactor() {
+      var r = num(rateIn.value);
+      return curSel.value === 'JPY' ? r / 100 : r;
+    }
+    function syncCurrency() {
+      var cur = curSel.value;
+      rateIn.value = DUTY_DEFAULT_RATES[cur];
+      rateLabel.textContent = cur === 'JPY' ? '환율 (100엔당 원)' : '환율 (1' + cur + '당 원)';
+      if (usdField) usdField.hidden = (cur === 'USD');
+      if (cur === 'USD' && usdIn) usdIn.value = rateIn.value;
+    }
+    function syncItem() {
+      var isCustom = itemSel.value === 'custom';
+      if (customField) customField.hidden = !isCustom;
+    }
+    function dutyRate() {
+      if (itemSel.value === 'custom') return num(customIn.value);
+      return DUTY_ITEMS[itemSel.value].rate;
+    }
+
+    function calc() {
+      var cur = curSel.value;
+      var factor = curFactor();
+      var goods = num(goodsIn.value);
+      var localShip = num(localIn.value);
+      var intlShip = num(intlIn.value);
+      var usdRate = cur === 'USD' ? factor : num(usdIn.value);
+      if (usdRate <= 0) usdRate = 1;
+
+      var goodsKrw = (goods + localShip) * factor; // 면세 판단용 물품가격 (현지 비용 포함)
+      var intlKrw = intlShip * factor;
+      var usdValue = goodsKrw / usdRate;
+      var isUS = originSel.value === 'us';
+      var threshold = isUS ? 200 : 150;
+      var rate = dutyRate();
+
+      var base = goodsKrw + intlKrw; // 과세가격(국제운송비 포함)
+      var taxable = goods > 0 && usdValue > threshold + 1e-9;
+      var duty = taxable ? base * rate / 100 : 0;
+      var vat = taxable ? (base + duty) * 0.10 : 0;
+      var taxSum = duty + vat;
+      var total = goodsKrw + intlKrw + taxSum;
+
+      // 판정
+      out.verdict.classList.remove('is-exempt', 'is-taxed');
+      if (goods <= 0) {
+        out.badge.textContent = '금액 입력';
+        out.text.innerHTML = '상품가를 입력하면 면세 여부와 예상 관부가세가 바로 계산돼요.';
+      } else if (taxable) {
+        out.verdict.classList.add('is-taxed');
+        out.badge.textContent = '과세 대상';
+        out.text.innerHTML = '물품가격 <b>$' + usdValue.toFixed(1) + '</b>이(가) 면세 한도 <b>$' + threshold + '</b>를 넘었어요. 한도 초과 시 초과분이 아니라 <b>전체 금액</b>에 세금이 붙습니다.';
+      } else {
+        out.verdict.classList.add('is-exempt');
+        out.badge.textContent = '면세 (목록통관)';
+        out.text.innerHTML = '물품가격 <b>$' + usdValue.toFixed(1) + '</b>이(가) 한도 <b>$' + threshold + '</b> 이하라 관세·부가세 없이 목록통관으로 들어와요.';
+      }
+
+      out.goodsKrw.textContent = won(goodsKrw);
+      out.base.textContent = won(base);
+      out.duty.textContent = won(duty);
+      out.vat.textContent = won(vat);
+      out.taxSum.textContent = won(taxSum);
+      out.total.textContent = won(total);
+      if (out.rateNote) out.rateNote.textContent = pct(rate) + ' 기준';
+      $('#dutyDutyLabel', root).textContent = '예상 관세 (' + pct(rate) + ')';
+
+      var warns = [];
+      if (usdValue > 2000) {
+        warns.push('<b>미화 $2,000 초과</b> · 간이수입신고 범위를 넘어 일반수입신고 대상이에요. 관세사·특송사 안내를 받아야 합니다.');
+      }
+      if (taxable && usdValue <= threshold + 0.001) { /* noop */ }
+      if (!isUS && usdValue > 150 && usdValue <= 200) {
+        warns.push('미국에서 보내는 물품이었다면 한도가 $200이라 면세였을 금액이에요. 발송국과 통관 방식을 확인해 보세요. (식품·건강기능식품 등 목록통관 배제 품목은 미국도 $150 기준)');
+      }
+      if (taxable && rate === 13 && itemSel.value === 'clothes') {
+        warns.push('의류 13%는 기본세율 기준이에요. 원산지 증명이 되면 FTA 협정세율(예: 한·EU FTA 의류 0%)이 적용될 수 있지만, 개인 직구는 서류 요건이 까다로워 대개 기본세율로 고지됩니다.');
+      }
+      if (taxable && taxSum < 20000) {
+        warns.push('세액이 소액이면 관세청의 <b>징수 최저한</b>(소액 징수 면제)이나 끝수 처리로 실제 고지액이 달라질 수 있어요.');
+      }
+      if (itemSel.value === 'cosmetics') {
+        warns.push('기능성·태반 함유 등 일부 화장품은 목록통관 배제 대상이라 통관 방식이 달라질 수 있어요. 일반 색조·기초 화장품 기준 참고 세율입니다.');
+      }
+      out.warn.innerHTML = warns.join('<br>');
+    }
+
+    originSel.addEventListener('change', calc);
+    curSel.addEventListener('change', function () { syncCurrency(); calc(); });
+    itemSel.addEventListener('change', function () { syncItem(); calc(); });
+    [goodsIn, localIn, intlIn, rateIn, usdIn, customIn].forEach(function (el) {
+      if (el) el.addEventListener('input', calc);
+    });
+
+    syncCurrency();
+    syncItem();
+    calc();
+  }
+
+  /* ======================================================================
+     6. measure.html 실측 단면 비교기
+     ====================================================================== */
+  var MEASURE = {
+    top: {
+      label: '상의·아우터',
+      parts: [
+        { k: 'shoulder', n: '어깨', h: '양 어깨 끝선 사이', mode: 'fit' },
+        { k: 'chest', n: '가슴단면', h: '겨드랑이 아래 좌우 끝', mode: 'fit' },
+        { k: 'length', n: '총장', h: '목 뒤 중심 ~ 밑단', mode: 'length' },
+        { k: 'sleeve', n: '소매', h: '어깨선 ~ 소매 끝', mode: 'fit' }
+      ],
+      sample: {
+        mine: { shoulder: 44, chest: 54, length: 68, sleeve: 60 },
+        cand: { shoulder: 47, chest: 58, length: 70, sleeve: 61 }
+      }
+    },
+    bottom: {
+      label: '하의·데님',
+      parts: [
+        { k: 'waist', n: '허리단면', h: '허리 좌우 끝 사이', mode: 'waist' },
+        { k: 'rise', n: '밑위', h: '허리선 ~ 가랑이', mode: 'length' },
+        { k: 'thigh', n: '허벅지단면', h: '가랑이 아래 좌우 끝', mode: 'fit' },
+        { k: 'hem', n: '밑단단면', h: '밑단 좌우 끝', mode: 'fit' },
+        { k: 'length', n: '총장', h: '허리선 ~ 밑단', mode: 'length' }
+      ],
+      sample: {
+        mine: { waist: 39, rise: 28, thigh: 31, hem: 20, length: 99 },
+        cand: { waist: 41, rise: 30, thigh: 33, hem: 21, length: 102 }
+      }
+    }
+  };
+
+  var MEASURE_RULES = {
+    fit: [
+      { max: -2, incl: true, text: '작음/타이트', cls: 'v-tight' },
+      { max: 1, text: '거의 같음', cls: 'v-same' },
+      { max: 2, text: '조금 넉넉', cls: 'v-mid' },
+      { max: 5, text: '살짝 넉넉 (+2~4cm)', cls: 'v-loose' },
+      { max: Infinity, text: '확연한 오버핏 (+5cm+)', cls: 'v-loose' }
+    ],
+    length: [
+      { max: -4, incl: true, text: '많이 짧음', cls: 'v-tight' },
+      { max: -1, text: '짧음', cls: 'v-tight' },
+      { max: 1, text: '거의 같음', cls: 'v-same' },
+      { max: 3, text: '살짝 김', cls: 'v-mid' },
+      { max: 5, text: '많이 김', cls: 'v-loose' },
+      { max: Infinity, text: '확연히 김 (+5cm+)', cls: 'v-loose' }
+    ],
+    waist: [
+      { max: -2, incl: true, text: '작음/타이트', cls: 'v-tight' },
+      { max: 0, text: '조금 타이트', cls: 'v-mid' },
+      { max: 1, text: '거의 같음', cls: 'v-same' },
+      { max: 4, incl: true, text: '살짝 여유', cls: 'v-loose' },
+      { max: Infinity, text: '많이 큼·허리 조절 필요', cls: 'v-loose' }
+    ]
+  };
+
+  function measureJudge(mode, d) {
+    var rules = MEASURE_RULES[mode];
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.incl ? d <= r.max : d < r.max) return r;
+    }
+    return rules[rules.length - 1];
+  }
+
+  function initMeasurePage() {
+    var root = $('#measureApp');
+    if (!root) return;
+
+    var type = 'top';
+    var state = { top: { mine: {}, cand: {} }, bottom: { mine: {}, cand: {} } };
+    var tbody = $('#measureBody', root);
+    var summary = $('#measureSummary', root);
+    var typeBtns = $all('[data-mtype]', root);
+    var titleLabel = $('#measureTypeLabel', root);
+
+    function renderRows() {
+      var conf = MEASURE[type];
+      tbody.innerHTML = '';
+      conf.parts.forEach(function (p) {
+        var tr = document.createElement('tr');
+        tr.dataset.part = p.k;
+        tr.innerHTML =
+          '<td>' + p.n + '</td>' +
+          '<td class="m-hint" style="font-size:12px;color:var(--muted);font-weight:500">' + p.h + '</td>' +
+          '<td><input type="number" inputmode="decimal" step="0.5" min="0" data-side="mine" data-part="' + p.k + '" aria-label="' + conf.label + ' ' + p.n + ' 내 옷 실측(cm)"></td>' +
+          '<td><input type="number" inputmode="decimal" step="0.5" min="0" data-side="cand" data-part="' + p.k + '" aria-label="' + conf.label + ' ' + p.n + ' 사려는 옷 실측(cm)"></td>' +
+          '<td class="m-diff is-zero">·</td>' +
+          '<td class="m-verdict v-same">·</td>';
+        tbody.appendChild(tr);
+      });
+      // restore values
+      $all('input', tbody).forEach(function (inp) {
+        var v = state[type][inp.dataset.side][inp.dataset.part];
+        if (v !== undefined && v !== null && v !== '') inp.value = v;
+        inp.addEventListener('input', function () {
+          state[type][inp.dataset.side][inp.dataset.part] = inp.value;
+          update();
+        });
+      });
+      if (titleLabel) titleLabel.textContent = conf.label;
+      update();
+    }
+
+    function update() {
+      var conf = MEASURE[type];
+      var rows = $all('tr', tbody);
+      var counted = 0, verdicts = {};
+      var biggest = null;
+      rows.forEach(function (tr) {
+        var p = conf.parts.filter(function (x) { return x.k === tr.dataset.part; })[0];
+        var mineInp = $('input[data-side="mine"]', tr);
+        var candInp = $('input[data-side="cand"]', tr);
+        var mine = mineInp.value === '' ? null : num(mineInp.value);
+        var cand = candInp.value === '' ? null : num(candInp.value);
+        var diffCell = $('.m-diff', tr);
+        var verdictCell = $('.m-verdict', tr);
+        if (mine === null || cand === null || (mine === 0 && cand === 0)) {
+          tr.classList.add('is-empty');
+          diffCell.textContent = '·'; diffCell.className = 'm-diff is-zero';
+          verdictCell.textContent = '·'; verdictCell.className = 'm-verdict v-same';
+          return;
+        }
+        tr.classList.remove('is-empty');
+        var d = Math.round((cand - mine) * 10) / 10;
+        var j = measureJudge(p.mode, d);
+        diffCell.textContent = (d > 0 ? '+' : '') + d.toFixed(1) + ' cm';
+        diffCell.className = 'm-diff ' + (d > 0 ? 'is-plus' : d < 0 ? 'is-minus' : 'is-zero');
+        verdictCell.textContent = j.text;
+        verdictCell.className = 'm-verdict ' + j.cls;
+        counted++;
+        if (!verdicts[j.text]) verdicts[j.text] = 0;
+        verdicts[j.text]++;
+        if (biggest === null || Math.abs(d) > Math.abs(biggest.d)) biggest = { n: p.n, d: d, j: j };
+      });
+
+      if (!counted) { summary.textContent = ''; return; }
+      var parts = Object.keys(verdicts).map(function (k) { return k + ' ' + verdicts[k] + '곳'; }).join(' · ');
+      var msg = '<b>판정 요약</b> · ' + parts + '.';
+      if (biggest) {
+        msg += ' 가장 차이가 큰 부위는 <b>' + biggest.n + '</b>(' + (biggest.d > 0 ? '+' : '') + biggest.d.toFixed(1) + 'cm, ' + biggest.j.text + ')예요.';
+      }
+      summary.innerHTML = msg;
+    }
+
+    typeBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (type === b.dataset.mtype) return;
+        type = b.dataset.mtype;
+        typeBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        renderRows();
+      });
+    });
+
+    var btnSample = $('#measureSample', root);
+    if (btnSample) btnSample.addEventListener('click', function () {
+      var s = MEASURE[type].sample;
+      state[type] = { mine: Object.assign({}, s.mine), cand: Object.assign({}, s.cand) };
+      renderRows();
+    });
+    var btnReset = $('#measureReset', root);
+    if (btnReset) btnReset.addEventListener('click', function () {
+      state[type] = { mine: {}, cand: {} };
+      renderRows();
+    });
+
+    renderRows();
+  }
+
+  /* ======================================================================
+     7. 홈 통합 검색
+     ====================================================================== */
+  function initSiteSearch() {
+    var input = $('#siteSearch');
+    if (!input) return;
+    var items = $all('[data-search]');
+    var countEl = $('#searchCount');
+    var emptyEl = $('#searchEmpty');
+    var chips = $all('.searchchips button');
+
+    function apply() {
+      var q = (input.value || '').trim().toLowerCase();
+      var tokens = q.split(/\s+/).filter(Boolean);
+      var shown = 0;
+      items.forEach(function (el) {
+        var hay = (el.getAttribute('data-search') || '').toLowerCase();
+        var ok = tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+        el.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (countEl) {
+        countEl.innerHTML = tokens.length
+          ? '“' + q.replace(/</g, '&lt;') + '” 검색 결과 <b>' + shown + '개</b>'
+          : '도구 <b>5개</b> · 가이드 <b>11편</b> · 검색어를 넣거나 칩을 눌러 보세요';
+      }
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    }
+
+    input.addEventListener('input', function () {
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.q === input.value.trim())); });
+      apply();
+    });
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var on = c.getAttribute('aria-pressed') === 'true';
+        input.value = on ? '' : c.dataset.q;
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c && !on)); });
+        apply();
+        if (!on) input.focus();
+      });
+    });
+
+    apply();
+  }
+
+  /* ======================================================================
+     8. 체크리스트 (guides/*.html)
+     ====================================================================== */
+  function initChecklists() {
+    $all('[data-ck]').forEach(function (list) {
+      var boxes = $all('input[type="checkbox"]', list);
+      var status = list.parentNode ? list.parentNode.querySelector('.ck-status') : null;
+      function update() {
+        var on = boxes.filter(function (b) { return b.checked; }).length;
+        if (status) status.textContent = on + ' / ' + boxes.length + ' 확인' + (on === boxes.length && boxes.length ? ' · 체크 완료' : '');
+      }
+      boxes.forEach(function (b) { b.addEventListener('change', update); });
+      update();
+    });
+  }
+
+  /* ======================================================================
+     9. 카탈로그 필터 (bestsellers.html · brands.html)
+     ====================================================================== */
+  function initCatalogFilters() {
+    var root = document.querySelector('[data-catalog]');
+    if (!root) return;
+    var items = $all('[data-item]', root);
+    var groups = $all('[data-filter]', root);
+    var countEl = $('[data-count]', root);
+    var unit = countEl ? (countEl.getAttribute('data-count-unit') || '개') : '개';
+    var state = {};
+    groups.forEach(function (g) { state[g.getAttribute('data-filter')] = 'all'; });
+
+    function matches(it, key, val) {
+      if (val === 'all') return true;
+      var raw = it.getAttribute('data-' + key) || '';
+      if (key === 'target') return raw.split(/\s+/).indexOf(val) !== -1;
+      return raw === val;
+    }
+
+    function apply() {
+      var shown = 0;
+      items.forEach(function (it) {
+        var ok = true;
+        Object.keys(state).forEach(function (k) {
+          if (ok && !matches(it, k, state[k])) ok = false;
+        });
+        it.hidden = !ok;
+        if (ok) shown++;
+      });
+      $all('[data-section]', root).forEach(function (sec) {
+        var any = $all('[data-item]', sec).some(function (it) { return !it.hidden; });
+        sec.hidden = !any;
+      });
+      if (countEl) countEl.textContent = shown + unit;
+    }
+
+    groups.forEach(function (g) {
+      var key = g.getAttribute('data-filter');
+      $all('.chip', g).forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          state[key] = chip.getAttribute('data-val');
+          $all('.chip', g).forEach(function (c) {
+            c.setAttribute('aria-pressed', String(c === chip));
+          });
+          apply();
+        });
+      });
+    });
+
+    apply();
   }
 
   /* ======================================================================
@@ -801,7 +1189,11 @@
     initSizePage();
     initQuickCheck();
     initCarePage();
-    // footer year
+    initDutyPage();
+    initMeasurePage();
+    initSiteSearch();
+    initChecklists();
+    initCatalogFilters();
     $all('[data-year]').forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
   });
 })();
